@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/admin")
+@RequestMapping("/api/admin/movimientos")
 @Tag(name = "Administración", description = "Herramientas para las pruebas")
 public class AdminController {
 

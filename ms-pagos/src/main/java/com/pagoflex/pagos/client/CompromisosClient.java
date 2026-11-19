@@ -2,30 +2,25 @@ package com.pagoflex.pagos.client;
 
 import com.pagoflex.pagos.dto.ActualizacionCompromisosDto;
 import com.pagoflex.pagos.dto.CompromisoDto;
+import feign.FeignException;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class CompromisosClient {
 
-    private final RestClient cliente;
+    private final CompromisosFeign feign;
 
-    public CompromisosClient(RestClient.Builder builder, @Value("${servicios.compromisos.url}") String url) {
-        this.cliente = builder.baseUrl(url).build();
+    public CompromisosClient(CompromisosFeign feign) {
+        this.feign = feign;
     }
 
     public CompromisoDto obtener(Integer idCompromiso) {
         try {
-            return cliente.get()
-                    .uri("/api/compromisos/{id}", idCompromiso)
-                    .retrieve()
-                    .body(CompromisoDto.class);
-        } catch (HttpClientErrorException.NotFound error) {
+            return feign.obtener(idCompromiso);
+        } catch (FeignException.NotFound error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No existe el compromiso " + idCompromiso);
         }
     }
@@ -34,10 +29,6 @@ public class CompromisosClient {
         if (compromisos.isEmpty()) {
             return;
         }
-        cliente.put()
-                .uri("/api/compromisos")
-                .body(new ActualizacionCompromisosDto(compromisos, List.of()))
-                .retrieve()
-                .toBodilessEntity();
+        feign.actualizar(new ActualizacionCompromisosDto(compromisos, List.of()));
     }
 }
