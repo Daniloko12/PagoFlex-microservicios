@@ -36,6 +36,7 @@ class ConfigTest {
         sentencia = mock(Statement.class);
         when(dataSource.getConnection()).thenReturn(conexion);
         when(conexion.createStatement()).thenReturn(sentencia);
+        when(sentencia.getUpdateCount()).thenReturn(-1);
         datosIniciales = new DatosIniciales(dataSource, jdbcTemplate);
     }
 
