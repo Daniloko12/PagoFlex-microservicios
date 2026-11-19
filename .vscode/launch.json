@@ -3,6 +3,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "eureka-server",
+      "request": "launch",
+      "mainClass": "com.pagoflex.eureka.EurekaServerApplication",
+      "projectName": "eureka-server"
+    },
+    {
+      "type": "java",
       "name": "ms-movimientos",
       "request": "launch",
       "mainClass": "com.pagoflex.movimientos.MovimientosApplication",
@@ -28,16 +35,25 @@
       "request": "launch",
       "mainClass": "com.pagoflex.pagos.PagosApplication",
       "projectName": "ms-pagos"
+    },
+    {
+      "type": "java",
+      "name": "api-gateway",
+      "request": "launch",
+      "mainClass": "com.pagoflex.gateway.ApiGatewayApplication",
+      "projectName": "api-gateway"
     }
   ],
   "compounds": [
     {
       "name": "Todos los microservicios",
       "configurations": [
-        "ms-movimientos",
+        "eureka-server",
         "ms-usuarios",
         "ms-compromisos",
-        "ms-pagos"
+        "ms-pagos",
+        "ms-movimientos",
+        "api-gateway"
       ],
       "stopAll": true
     }
