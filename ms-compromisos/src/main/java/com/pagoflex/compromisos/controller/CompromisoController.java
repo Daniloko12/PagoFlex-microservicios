@@ -57,7 +57,7 @@ public class CompromisoController {
     }
 
     @GetMapping("/compromisos/{id}/boleta")
-    @Operation(summary = "Devuelve la foto de la boleta escaneada (Base64)")
+    @Operation(summary = "Devuelve la URL de la foto de la boleta guardada en el servidor")
     public Boleta boleta(@PathVariable("id") Integer id) {
         return servicio.boletaDe(id);
     }

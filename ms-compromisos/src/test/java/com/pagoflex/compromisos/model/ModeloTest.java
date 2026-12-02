@@ -1,6 +1,5 @@
 package com.pagoflex.compromisos.model;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,11 +29,11 @@ class ModeloTest {
     void boleta_guardaSusDatos() {
         Boleta boleta = new Boleta();
         boleta.setIdCompromiso(106);
-        boleta.setImagen(new byte[]{1, 2, 3});
+        boleta.setUrl("valor 7");
         boleta.setFechaRegistro(LocalDateTime.of(2026, 10, 6, 10, 8));
 
         assertEquals(106, boleta.getIdCompromiso());
-        assertArrayEquals(new byte[]{1, 2, 3}, boleta.getImagen());
+        assertEquals("valor 7", boleta.getUrl());
         assertEquals(LocalDateTime.of(2026, 10, 6, 10, 8), boleta.getFechaRegistro());
     }
 

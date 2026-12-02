@@ -44,7 +44,7 @@ class ReporteServiceTest {
         EmpresaClienteRepository empresas = mock(EmpresaClienteRepository.class);
         movimientos = mock(MovimientosClient.class);
         CompromisoService compromisoService = new CompromisoService(compromisos, mock(AnulacionRepository.class),
-                mock(BoletaRepository.class), empresas, movimientos);
+                mock(BoletaRepository.class), empresas, movimientos, mock(AlmacenArchivos.class));
         servicio = new ReporteService(reportes, compromisoService, movimientos);
         when(empresas.existsById(6)).thenReturn(true);
         when(compromisos.findById(102)).thenReturn(Optional.of(CompromisoServiceTest.compromiso(102, "VENCIDO")));
