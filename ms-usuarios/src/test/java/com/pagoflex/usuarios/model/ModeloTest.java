@@ -1,6 +1,5 @@
 package com.pagoflex.usuarios.model;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -68,8 +67,9 @@ class ModeloTest {
         usuario.setFechaIncorporacion(LocalDate.of(2026, 10, 24));
         usuario.setAvisosActivos(true);
         usuario.setDiasAnticipacion(125);
-        usuario.setAvatar(new byte[]{1, 2, 3});
-        usuario.setClaveHash("valor 27");
+        usuario.setIdEmpresa(126);
+        usuario.setAvatarUrl("valor 27");
+        usuario.setClaveHash("valor 28");
 
         assertEquals(113, usuario.getIdUsuario());
         assertEquals("valor 14", usuario.getRol());
@@ -84,23 +84,24 @@ class ModeloTest {
         assertEquals(LocalDate.of(2026, 10, 24), usuario.getFechaIncorporacion());
         assertTrue(usuario.getAvisosActivos());
         assertEquals(125, usuario.getDiasAnticipacion());
-        assertArrayEquals(new byte[]{1, 2, 3}, usuario.getAvatar());
-        assertEquals("valor 27", usuario.getClaveHash());
+        assertEquals(126, usuario.getIdEmpresa());
+        assertEquals("valor 27", usuario.getAvatarUrl());
+        assertEquals("valor 28", usuario.getClaveHash());
     }
 
     @Test
     void usuarioReconocimiento_guardaSusDatos() {
         UsuarioReconocimiento usuarioReconocimiento = new UsuarioReconocimiento();
-        usuarioReconocimiento.setId(128);
-        usuarioReconocimiento.setIdUsuarioFinal(129);
-        usuarioReconocimiento.setIdReconocimiento(130);
-        usuarioReconocimiento.setFechaObtencion(LocalDateTime.of(2026, 10, 6, 10, 31));
-        usuarioReconocimiento.setMotivo("valor 32");
+        usuarioReconocimiento.setId(129);
+        usuarioReconocimiento.setIdUsuarioFinal(130);
+        usuarioReconocimiento.setIdReconocimiento(131);
+        usuarioReconocimiento.setFechaObtencion(LocalDateTime.of(2026, 10, 6, 10, 32));
+        usuarioReconocimiento.setMotivo("valor 33");
 
-        assertEquals(128, usuarioReconocimiento.getId());
-        assertEquals(129, usuarioReconocimiento.getIdUsuarioFinal());
-        assertEquals(130, usuarioReconocimiento.getIdReconocimiento());
-        assertEquals(LocalDateTime.of(2026, 10, 6, 10, 31), usuarioReconocimiento.getFechaObtencion());
-        assertEquals("valor 32", usuarioReconocimiento.getMotivo());
+        assertEquals(129, usuarioReconocimiento.getId());
+        assertEquals(130, usuarioReconocimiento.getIdUsuarioFinal());
+        assertEquals(131, usuarioReconocimiento.getIdReconocimiento());
+        assertEquals(LocalDateTime.of(2026, 10, 6, 10, 32), usuarioReconocimiento.getFechaObtencion());
+        assertEquals("valor 33", usuarioReconocimiento.getMotivo());
     }
 }
