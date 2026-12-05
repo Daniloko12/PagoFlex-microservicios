@@ -3,7 +3,6 @@ package com.pagoflex.compromisos.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
@@ -14,9 +13,8 @@ public class Boleta {
     @Id
     private Integer idCompromiso;
 
-    @Lob
-    @Column(nullable = false, length = 20000000)
-    private byte[] imagen;
+    @Column(nullable = false, length = 255)
+    private String url;
 
     @Column(nullable = false)
     private LocalDateTime fechaRegistro;
@@ -29,12 +27,12 @@ public class Boleta {
         this.idCompromiso = idCompromiso;
     }
 
-    public byte[] getImagen() {
-        return imagen;
+    public String getUrl() {
+        return url;
     }
 
-    public void setImagen(byte[] imagen) {
-        this.imagen = imagen;
+    public void setUrl(String url) {
+        this.url = url;
     }
 
     public LocalDateTime getFechaRegistro() {

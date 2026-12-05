@@ -13,11 +13,11 @@ public class RutasGateway {
         return builder.routes()
                 .route("ms-usuarios", ruta -> ruta
                         .path("/api/usuarios/**", "/api/comunas/**", "/api/reconocimientos/**",
-                                "/api/recuperacion/**", "/api/admin/usuarios/**")
+                                "/api/recuperacion/**", "/api/admin/usuarios/**", "/api/archivos/avatares/**")
                         .uri("lb://ms-usuarios"))
                 .route("ms-compromisos", ruta -> ruta
                         .path("/api/empresas/**", "/api/rubros/**", "/api/compromisos/**", "/api/anulaciones/**",
-                                "/api/reportes/**", "/api/recomendaciones/**", "/api/admin/compromisos/**")
+                                "/api/reportes/**", "/api/recomendaciones/**", "/api/admin/compromisos/**", "/api/archivos/boletas/**")
                         .uri("lb://ms-compromisos"))
                 .route("ms-pagos", ruta -> ruta
                         .path("/api/pagos/**", "/api/tarjetas/**", "/api/admin/pagos/**")

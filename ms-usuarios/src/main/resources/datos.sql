@@ -35,6 +35,11 @@ INSERT INTO usuario (id_usuario, rol, rut, nombres, apellidos, correo, telefono,
 (12, 'ADMINISTRADOR', '17.781.435-0', 'Valentina Ignacia', 'Paredes Silva', 'vparedes@pagoflex.ejemplo', '+56 9 0000 0204', TRUE, '2026-01-02 00:00:00', NULL, NULL, NULL, NULL, '0c11dff8c76abae5c8a706548683aa49cbeff9d2b87a251bb24fa344c24f5418'),
 (13, 'ADMINISTRADOR', '19.564.028-9', 'Tomás Alejandro', 'Vidal Rojas', 'tvidal@pagoflex.ejemplo', '+56 9 0000 0205', TRUE, '2026-01-02 00:00:00', NULL, NULL, NULL, NULL, '44e2cc453abb0607232275d3bb04906a2300bc1126a48bdeadf47afba294285a');
 
+INSERT INTO usuario (id_usuario, rol, rut, nombres, apellidos, correo, telefono, activo, fecha_creacion, id_empresa, clave_hash) VALUES
+(14, 'EMPRESA', '14.256.731-8', 'Paula Andrea', 'Morales Ibáñez', 'pmorales@loshalcones.ejemplo', '+56 9 0000 0301', TRUE, '2026-01-05 00:00:00', 6, '82ac9e35dba605071dbdd407446b32d7704cea0c93c48001eb4fa17b5ae8abae'),
+(15, 'EMPRESA', '13.874.592-9', 'Jorge Luis', 'Cárdenas Pino', 'jcardenas@plazaoriente.ejemplo', '+56 9 0000 0302', TRUE, '2026-01-05 00:00:00', 8, '8875600fb1787d232d67152c217d824567b078faf7ee37f042df8e278a298ec2'),
+(16, 'SOPORTE', '17.345.028-1', 'Carolina Beatriz', 'Núñez Ortega', 'cnunez@pagoflex.ejemplo', '+56 9 0000 0401', TRUE, '2026-01-05 00:00:00', NULL, 'e1509ba48d7bfc949553a3ba41f08f66862ce797c41a8dc17bfa7a2af2d2cce5');
+
 INSERT INTO usuario_reconocimiento (id_usuario_final, id_reconocimiento, fecha_obtencion, motivo) VALUES
 (1, 3, '2026-09-25 10:00:00', 'Jardín Infantil Pequeños Exploradores se unió a PagoFlex gracias a tu recomendación'),
 (7, 1, '2026-10-04 08:15:00', 'Pagaste "Cuota social octubre" desde la app');

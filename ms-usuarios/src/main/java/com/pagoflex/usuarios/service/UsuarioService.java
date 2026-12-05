@@ -11,6 +11,7 @@ import com.pagoflex.usuarios.model.Usuario;
 import com.pagoflex.usuarios.repository.UsuarioRepository;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,13 +21,17 @@ import org.springframework.web.server.ResponseStatusException;
 public class UsuarioService {
 
     private static final int TAMANO_MAXIMO_AVATAR = 2 * 1024 * 1024;
+    public static final String RUTA_AVATARES = "/api/archivos/avatares/";
+    private static final Set<String> ROLES = Set.of("USUARIO_FINAL", "ADMINISTRADOR", "EMPRESA", "SOPORTE");
 
     private final UsuarioRepository repositorio;
     private final MovimientosClient movimientos;
+    private final AlmacenArchivos archivos;
 
-    public UsuarioService(UsuarioRepository repositorio, MovimientosClient movimientos) {
+    public UsuarioService(UsuarioRepository repositorio, MovimientosClient movimientos, AlmacenArchivos archivos) {
         this.repositorio = repositorio;
         this.movimientos = movimientos;
+        this.archivos = archivos;
     }
 
     @Transactional(readOnly = true)
@@ -71,6 +76,7 @@ public class UsuarioService {
         if (usuario.getFechaCreacion() == null) {
             usuario.setFechaCreacion(LocalDateTime.now());
         }
+        usuario.setAvatarUrl(null);
         usuario.setClaveHash(Claves.hashClave(usuario.getRut(), registro.clave()));
         Usuario guardado = repositorio.save(usuario);
         movimientos.registrar(conUsuario(registro.movimientos(), guardado.getIdUsuario()));
@@ -98,9 +104,7 @@ public class UsuarioService {
         actual.setFechaIncorporacion(datos.getFechaIncorporacion());
         actual.setAvisosActivos(datos.getAvisosActivos());
         actual.setDiasAnticipacion(datos.getDiasAnticipacion());
-        if (datos.getAvatar() != null) {
-            actual.setAvatar(datos.getAvatar());
-        }
+        actual.setIdEmpresa(datos.getIdEmpresa());
         Usuario guardado = repositorio.save(actual);
         movimientos.registrar(conUsuario(actualizacion.movimientos(), id));
         return guardado;
@@ -115,8 +119,11 @@ public class UsuarioService {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "La foto pesa más de 2 MB");
         }
         Usuario usuario = obtener(id);
-        usuario.setAvatar(cambio.avatar());
-        return repositorio.save(usuario);
+        String anterior = AlmacenArchivos.nombreDe(usuario.getAvatarUrl());
+        usuario.setAvatarUrl(RUTA_AVATARES + archivos.guardar("usuario-" + id, cambio.avatar()));
+        Usuario guardado = repositorio.save(usuario);
+        archivos.eliminar(anterior);
+        return guardado;
     }
 
     @Transactional
@@ -147,8 +154,14 @@ public class UsuarioService {
                 || vacio(usuario.getApellidos()) || vacio(usuario.getCorreo())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rol, RUT, nombres, apellidos y correo son obligatorios");
         }
-        if (!usuario.getRol().equals("USUARIO_FINAL") && !usuario.getRol().equals("ADMINISTRADOR")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El rol debe ser USUARIO_FINAL o ADMINISTRADOR");
+        if (!ROLES.contains(usuario.getRol())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El rol debe ser USUARIO_FINAL, ADMINISTRADOR, EMPRESA o SOPORTE");
+        }
+        if (usuario.getRol().equals("EMPRESA") && usuario.getIdEmpresa() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Una cuenta de empresa necesita la empresa que representa");
+        }
+        if (!usuario.getRol().equals("EMPRESA")) {
+            usuario.setIdEmpresa(null);
         }
     }
 

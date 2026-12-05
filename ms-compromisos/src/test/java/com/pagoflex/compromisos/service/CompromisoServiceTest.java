@@ -38,6 +38,7 @@ class CompromisoServiceTest {
     private AnulacionRepository anulaciones;
     private BoletaRepository boletas;
     private MovimientosClient movimientos;
+    private AlmacenArchivos archivos;
     private CompromisoService servicio;
 
     private final List<MovimientoDto> registros = List.of(
@@ -50,7 +51,8 @@ class CompromisoServiceTest {
         boletas = mock(BoletaRepository.class);
         EmpresaClienteRepository empresas = mock(EmpresaClienteRepository.class);
         movimientos = mock(MovimientosClient.class);
-        servicio = new CompromisoService(compromisos, anulaciones, boletas, empresas, movimientos);
+        archivos = mock(AlmacenArchivos.class);
+        servicio = new CompromisoService(compromisos, anulaciones, boletas, empresas, movimientos, archivos);
         when(empresas.existsById(6)).thenReturn(true);
         when(compromisos.save(any(Compromiso.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
         when(anulaciones.save(any(Anulacion.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
@@ -103,8 +105,10 @@ class CompromisoServiceTest {
     @Test
     void registrar_completaIdFolioEstadoYFechasYGuardaLaBoleta() {
         when(compromisos.maximoId()).thenReturn(119);
+        byte[] foto = {1, 2, 3};
+        when(archivos.guardar("boleta-120", foto)).thenReturn("boleta-120-5.jpg");
 
-        Compromiso guardado = servicio.registrar(new RegistroCompromiso(nuevo(), new byte[]{1, 2, 3}, registros));
+        Compromiso guardado = servicio.registrar(new RegistroCompromiso(nuevo(), foto, registros));
 
         assertEquals(120, guardado.getIdCompromiso());
         assertEquals("PENDIENTE", guardado.getEstado());
@@ -115,6 +119,7 @@ class CompromisoServiceTest {
         ArgumentCaptor<Boleta> boleta = ArgumentCaptor.forClass(Boleta.class);
         verify(boletas).save(boleta.capture());
         assertEquals(120, boleta.getValue().getIdCompromiso());
+        assertEquals("/api/archivos/boletas/boleta-120-5.jpg", boleta.getValue().getUrl());
         verify(movimientos).registrar(List.of(registros.get(0).conCompromiso(120)));
     }
 
@@ -136,6 +141,15 @@ class CompromisoServiceTest {
         assertEquals(409, assertThrows(ResponseStatusException.class,
                 () -> servicio.registrar(new RegistroCompromiso(compromiso(102, "PENDIENTE"), null, null))).getStatusCode().value());
         assertEquals("Faltan los datos del compromiso", rechazo(null));
+    }
+
+    @Test
+    void registrar_sinQuienLoRegistraNoSeAceptaPorqueElClienteNoCreaCompromisos() {
+        Compromiso delCliente = compromiso(160, "PENDIENTE");
+        delCliente.setIdAdminRegistro(null);
+
+        assertEquals("Solo un administrador o la empresa que cobra puede registrar compromisos", rechazo(delCliente));
+        verify(compromisos, never()).save(any(Compromiso.class));
     }
 
     @Test

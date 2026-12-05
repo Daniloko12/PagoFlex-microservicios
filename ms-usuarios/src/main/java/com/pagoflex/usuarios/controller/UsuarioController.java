@@ -63,7 +63,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}/avatar")
-    @Operation(summary = "Cambia la foto de perfil (imagen en Base64)")
+    @Operation(summary = "Guarda la foto de perfil en el servidor y deja su URL en la base de datos")
     public Usuario cambiarAvatar(@PathVariable("id") Integer id, @RequestBody CambioAvatar cambio) {
         return servicio.cambiarAvatar(id, cambio);
     }

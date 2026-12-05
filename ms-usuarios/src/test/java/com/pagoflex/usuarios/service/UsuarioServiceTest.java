@@ -1,9 +1,9 @@
 package com.pagoflex.usuarios.service;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,6 +33,7 @@ class UsuarioServiceTest {
 
     private UsuarioRepository repositorio;
     private MovimientosClient movimientos;
+    private AlmacenArchivos archivos;
     private UsuarioService servicio;
     private Usuario camila;
 
@@ -43,7 +44,8 @@ class UsuarioServiceTest {
     void preparar() {
         repositorio = mock(UsuarioRepository.class);
         movimientos = mock(MovimientosClient.class);
-        servicio = new UsuarioService(repositorio, movimientos);
+        archivos = mock(AlmacenArchivos.class);
+        servicio = new UsuarioService(repositorio, movimientos, archivos);
         camila = usuario(1, "15.834.207-3", "crojas@correo.ejemplo");
         camila.setClaveHash(Claves.hashClave("15.834.207-3", "Pago#2026"));
         when(repositorio.findById(1)).thenReturn(Optional.of(camila));
@@ -152,7 +154,7 @@ class UsuarioServiceTest {
         assertEquals("Rol, RUT, nombres, apellidos y correo son obligatorios", rechazoRegistro(sinRut, "Nueva#2027"));
         assertEquals("Rol, RUT, nombres, apellidos y correo son obligatorios", rechazoRegistro(sinApellidos, "Nueva#2027"));
         assertEquals("Rol, RUT, nombres, apellidos y correo son obligatorios", rechazoRegistro(sinCorreo, "Nueva#2027"));
-        assertEquals("El rol debe ser USUARIO_FINAL o ADMINISTRADOR", rechazoRegistro(rolMalo, "Nueva#2027"));
+        assertEquals("El rol debe ser USUARIO_FINAL, ADMINISTRADOR, EMPRESA o SOPORTE", rechazoRegistro(rolMalo, "Nueva#2027"));
         assertEquals("ADMINISTRADOR", servicio.registrar(new RegistroUsuario(admin, "Nueva#2027", null)).getRol());
     }
 
@@ -163,8 +165,7 @@ class UsuarioServiceTest {
     @Test
     void actualizar_cambiaLosDatosYMantieneLoQueNoViene() {
         when(repositorio.findByCorreoIgnoreCase("camila.rojas@gmail.com")).thenReturn(Optional.of(camila));
-        byte[] fotoAnterior = {9, 9};
-        camila.setAvatar(fotoAnterior);
+        camila.setAvatarUrl("/api/archivos/avatares/usuario-1-1.jpg");
         Usuario datos = usuario(null, "158342073", " camila.rojas@gmail.com ");
         datos.setActivo(null);
         datos.setIdComuna(4);
@@ -179,25 +180,68 @@ class UsuarioServiceTest {
         assertTrue(guardado.getActivo());
         assertEquals(4, guardado.getIdComuna());
         assertFalse(guardado.getAvisosActivos());
-        assertArrayEquals(fotoAnterior, guardado.getAvatar());
+        assertEquals("/api/archivos/avatares/usuario-1-1.jpg", guardado.getAvatarUrl());
         verify(movimientos).registrar(List.of(registros.get(0).conUsuario(1)));
     }
 
     @Test
-    void actualizar_puedeDesactivarLaCuentaYCambiarLaFoto() {
+    void actualizar_puedeDesactivarLaCuenta() {
         Usuario datos = usuario(null, "15.834.207-3", "crojas@correo.ejemplo");
         datos.setActivo(false);
-        datos.setAvatar(new byte[]{1, 2});
 
         Usuario guardado = servicio.actualizar(1, new ActualizacionUsuario(datos, null));
 
         assertFalse(guardado.getActivo());
-        assertArrayEquals(new byte[]{1, 2}, guardado.getAvatar());
     }
 
     @Test
-    void cambiarAvatar_guardaLaFotoYValidaElTamano() {
-        assertArrayEquals(new byte[]{1, 2, 3}, servicio.cambiarAvatar(1, new CambioAvatar(new byte[]{1, 2, 3})).getAvatar());
+    void registrar_cuentaDeEmpresaNecesitaLaEmpresaQueRepresenta() {
+        Usuario sinEmpresa = usuario(null, "11.111.111-1", "empresa@gmail.com");
+        sinEmpresa.setRol("EMPRESA");
+
+        assertEquals("Una cuenta de empresa necesita la empresa que representa", rechazoRegistro(sinEmpresa, "Nueva#2027"));
+    }
+
+    @Test
+    void registrar_cuentaDeEmpresaGuardaSuEmpresa() {
+        Usuario empresa = usuario(null, "11.111.111-1", "empresa@gmail.com");
+        empresa.setRol("EMPRESA");
+        empresa.setIdEmpresa(6);
+
+        Usuario guardado = servicio.registrar(new RegistroUsuario(empresa, "Nueva#2027", null));
+
+        assertEquals("EMPRESA", guardado.getRol());
+        assertEquals(6, guardado.getIdEmpresa());
+    }
+
+    @Test
+    void registrar_otrosRolesNoQuedanLigadosAUnaEmpresa() {
+        Usuario soporte = usuario(null, "11.111.111-1", "soporte@gmail.com");
+        soporte.setRol("SOPORTE");
+        soporte.setIdEmpresa(6);
+        soporte.setAvatarUrl("/api/archivos/avatares/otro.jpg");
+
+        Usuario guardado = servicio.registrar(new RegistroUsuario(soporte, "Nueva#2027", null));
+
+        assertEquals("SOPORTE", guardado.getRol());
+        assertNull(guardado.getIdEmpresa());
+        assertNull(guardado.getAvatarUrl());
+    }
+
+    @Test
+    void cambiarAvatar_guardaLaFotoEnElServidorYSoloLaUrlEnLaBase() {
+        byte[] foto = {1, 2, 3};
+        when(archivos.guardar("usuario-1", foto)).thenReturn("usuario-1-200.jpg");
+        camila.setAvatarUrl("/api/archivos/avatares/usuario-1-100.jpg");
+
+        Usuario guardado = servicio.cambiarAvatar(1, new CambioAvatar(foto));
+
+        assertEquals("/api/archivos/avatares/usuario-1-200.jpg", guardado.getAvatarUrl());
+        verify(archivos).eliminar("usuario-1-100.jpg");
+    }
+
+    @Test
+    void cambiarAvatar_validaQueVengaLaFotoYSuTamano() {
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> servicio.cambiarAvatar(1, null)).getStatusCode().value());
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> servicio.cambiarAvatar(1, new CambioAvatar(null))).getStatusCode().value());
         assertEquals(400, assertThrows(ResponseStatusException.class, () -> servicio.cambiarAvatar(1, new CambioAvatar(new byte[0]))).getStatusCode().value());

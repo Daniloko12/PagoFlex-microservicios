@@ -30,20 +30,23 @@ public class CompromisoService {
 
     private static final Set<String> ESTADOS = Set.of("PENDIENTE", "VENCIDO", "PAGADO", "EN_REVISION", "ANULADO");
     private static final int TAMANO_MAXIMO_BOLETA = 5 * 1024 * 1024;
+    public static final String RUTA_BOLETAS = "/api/archivos/boletas/";
 
     private final CompromisoRepository compromisos;
     private final AnulacionRepository anulaciones;
     private final BoletaRepository boletas;
     private final EmpresaClienteRepository empresas;
     private final MovimientosClient movimientos;
+    private final AlmacenArchivos archivos;
 
     public CompromisoService(CompromisoRepository compromisos, AnulacionRepository anulaciones, BoletaRepository boletas,
-                             EmpresaClienteRepository empresas, MovimientosClient movimientos) {
+                             EmpresaClienteRepository empresas, MovimientosClient movimientos, AlmacenArchivos archivos) {
         this.compromisos = compromisos;
         this.anulaciones = anulaciones;
         this.boletas = boletas;
         this.empresas = empresas;
         this.movimientos = movimientos;
+        this.archivos = archivos;
     }
 
     @Transactional(readOnly = true)
@@ -66,14 +69,16 @@ public class CompromisoService {
     @Transactional
     public synchronized Compromiso registrar(RegistroCompromiso registro) {
         exigir(registro.compromiso() != null, "Faltan los datos del compromiso");
+        exigir(registro.compromiso().getIdAdminRegistro() != null,
+                "Solo un administrador o la empresa que cobra puede registrar compromisos");
+        if (registro.boleta() != null && registro.boleta().length > TAMANO_MAXIMO_BOLETA) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "La foto de la boleta pesa más de 5 MB");
+        }
         Compromiso guardado = compromisos.save(prepararNuevo(registro.compromiso()));
         if (registro.boleta() != null && registro.boleta().length > 0) {
-            if (registro.boleta().length > TAMANO_MAXIMO_BOLETA) {
-                throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "La foto de la boleta pesa más de 5 MB");
-            }
             Boleta boleta = new Boleta();
             boleta.setIdCompromiso(guardado.getIdCompromiso());
-            boleta.setImagen(registro.boleta());
+            boleta.setUrl(RUTA_BOLETAS + archivos.guardar("boleta-" + guardado.getIdCompromiso(), registro.boleta()));
             boleta.setFechaRegistro(guardado.getFechaRegistro());
             boletas.save(boleta);
         }

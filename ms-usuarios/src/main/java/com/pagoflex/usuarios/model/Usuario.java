@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -48,9 +47,10 @@ public class Usuario {
 
     private Integer diasAnticipacion;
 
-    @Lob
-    @Column(length = 20000000)
-    private byte[] avatar;
+    private Integer idEmpresa;
+
+    @Column(length = 255)
+    private String avatarUrl;
 
     @JsonIgnore
     @Column(nullable = false, length = 64)
@@ -160,12 +160,20 @@ public class Usuario {
         this.diasAnticipacion = diasAnticipacion;
     }
 
-    public byte[] getAvatar() {
-        return avatar;
+    public Integer getIdEmpresa() {
+        return idEmpresa;
     }
 
-    public void setAvatar(byte[] avatar) {
-        this.avatar = avatar;
+    public void setIdEmpresa(Integer idEmpresa) {
+        this.idEmpresa = idEmpresa;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
     }
 
     public String getClaveHash() {
