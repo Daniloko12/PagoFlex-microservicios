@@ -9,7 +9,7 @@ Backend de la app Android PagoFlex (DSY1105 Desarrollo de Aplicaciones Móviles,
 
 | Integrante | Usuario GitHub |
 |---|---|
-| José Veliz | velizntd |
+| Felipe Veliz | velizntd |
 | Danilo Poblete | Daniloko12 |
 
 ## Arquitectura
