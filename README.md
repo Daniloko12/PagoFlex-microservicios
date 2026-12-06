@@ -146,3 +146,12 @@ En Windows: `.\mvnw.cmd verify`. El comando compila los seis módulos, ejecuta l
 | ms-compromisos | 59 | 99,2 % |
 | ms-pagos | 35 | 100 % |
 | ms-movimientos | 14 | 100 % |
+
+## Trabajo colaborativo
+
+| Integrante | Usuario GitHub | Commits en main |
+|---|---|---|
+| Felipe Veliz | velizntd | 7 |
+| Danilo Poblete | Daniloko12 | 10 |
+
+Los cambios entraron a `main` mediante pull request. El detalle por persona está en [Contributors](https://github.com/Daniloko12/PagoFlex-microservicios/graphs/contributors) y en el [historial de commits](https://github.com/Daniloko12/PagoFlex-microservicios/commits/main).
